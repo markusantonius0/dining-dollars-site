@@ -1,45 +1,67 @@
 # Dining Dollars
 
-Your Benedictine dining dollars on your own private page: the balance, what you can spend each week, and a chart of the
-semester. It signs in to TouchNet for you at 9 AM and 9 PM, and whenever you tap Refresh.
+Your Benedictine dining dollars on your own private page: the balance, what you've spent this week out of your
+weekly allowance, and a chart of the semester. It checks TouchNet for you at 9 AM and 9 PM. It's free, and your PC can be off.
 
-It runs on Cloudflare's free plan. Nothing to install, and no computer to leave on.
+## Get it (Windows, about 5 minutes)
 
-## Set it up (about 10 minutes)
+### [Download DiningDollarsSetup.exe](https://github.com/markusantonius0/dining-dollars-site/releases/latest/download/DiningDollarsSetup.exe)
 
-You need a Cloudflare account (the one your site is on) and a GitHub account.
+1. **Open the download.** Windows doesn't know this app yet, so it may stop you once:
+   - The browser says it "isn't commonly downloaded": choose **Keep**.
+   - A blue box says "Windows protected your PC": click **More info**, then **Run anyway**.
+2. **Pick where it lives:**
 
-**1. Install it.** Click this button:
+   | | On my website | Only on this PC |
+   |---|---|---|
+   | You need | A website on [Cloudflare](https://dash.cloudflare.com/sign-up) (free) | Nothing |
+   | Address | diningdollars.yoursite.com, or any name you like | diningdollars.com, or any name you like |
+   | Works on | Your phone and any computer | This PC only, while it's on |
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/markusantonius0/dining-dollars-site)
-
-- Connect GitHub if it asks, and keep the new repository **private**.
-- Enter your school username (like `you@ravens.benedictine.edu`) and password.
-- Leave everything else as it is, and click **Create and deploy**.
-
-**2. Lock it, so only you can see it.** In [Cloudflare](https://dash.cloudflare.com/?to=/:account/workers-and-pages), open
-the new app, then the **Access** tab. Click **Protect this Worker behind Access**, choose **All traffic** and
-**Cloudflare account**, and click **Apply Access**. If Cloudflare asks you to set up Zero Trust first, pick the free plan.
-
-The page shows only "This page is locked" until you do this.
-
-**3. Give it an address on your site.** In the same app: **Settings**, **Domains & Routes**, **Add**, **Custom domain**.
-Type something like `dining.yoursite.com`.
-
-**4. Open it.** Sign in, enter your starting balance and the first and last day of the semester, and tap **Refresh**. On a
-phone, add it to your Home Screen.
+3. **Fill in the boxes.** Setup signs in to TouchNet once and shows your balance before it goes on.
+4. **Click Install**, then **Open Dining Dollars**.
 
 ## Good to know
 
-- **Your login** is saved as a secret in your own Cloudflare account. It's used only on the school's sign-in page, and
-  whoever shared this with you can't see it or your balance.
-- **New password?** In the app: **Settings**, **Variables and Secrets**, change `SCHOOL_PASSWORD`. Then tap Refresh. After
-  a wrong password it stops trying by itself, so your school account doesn't get locked.
-- **New semester?** Open **Semester settings** on the page and enter the new numbers.
-- **Your own colours:** edit `public/theme.css` in your GitHub copy. Cloudflare publishes the change by itself. The top bar
-  is in `public/header.html`.
-- **Another school?** Change `src/school.js`. It works with TouchNet balance pages that use a simple username and password.
+- **On my website:** only you can open it. You sign in with the email you typed, and everyone else sees a sign-in page. When
+  Setup connects to Cloudflare it can list your domains and add the page, its storage and its lock. It disconnects when it's
+  done. Cloudflare may ask you to pick its free plan for sign-in pages first, and Setup opens that page for you.
+- **Only on this PC:** the address is one line in Windows' own address list, so Windows asks for permission once. Nobody
+  else can open it, not even on your Wi-Fi. If a real website has the same name, this PC opens Dining Dollars instead until
+  you uninstall it. It starts by itself with Windows, and catches up if the PC was off at 9.
+- **Your login** is only sent to the school's sign-in page. It's kept in your own Cloudflare account, or on your PC locked to
+  your Windows account. Whoever shared this with you can't see it or your balance.
+- **New school password?** Run Setup again and type the new one. After a wrong password it stops trying by itself, so your
+  school account doesn't get locked.
+- **New semester?** Open **Semester settings** on the page.
+- **Uninstall:** Windows Settings, Apps, Dining Dollars. On a PC-only setup that removes everything, including your history.
+  A website stays until you delete it in Cloudflare.
+
+## Not on Windows?
+
+<details>
+<summary>Set it up from the browser instead (about 10 minutes, needs a GitHub account)</summary>
+
+**1. Install it.**
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/markusantonius0/dining-dollars-site)
+
+Connect GitHub if it asks, and keep the new repository **private**. Enter your school username (like
+`you@ravens.benedictine.edu`) and password, leave the rest as it is, and click **Create and deploy**.
+
+**2. Lock it.** In [Cloudflare](https://dash.cloudflare.com/?to=/:account/workers-and-pages), open the new app, then the
+**Access** tab. Click **Protect this Worker behind Access**, choose **All traffic** and **Cloudflare account**, and click
+**Apply Access**. The page shows only "This page is locked" until you do this.
+
+**3. Give it an address.** In the same app: **Settings**, **Domains & Routes**, **Add**, **Custom domain**.
+
+**4. Open it**, sign in, fill in the semester, and tap **Refresh**.
+
+</details>
 
 ## For tinkering
 
-`npm install`, then `npm run dev` for a preview with made-up data at http://localhost:8788, and `npm test`.
+- `npm install`, then `npm run dev` for a preview with made-up data at http://localhost:8788, and `npm test`.
+- `npm run installer` builds the installer with the compiler that comes with Windows. `npm run test:installer` clicks through
+  it against a pretend Cloudflare.
+- Colours are in `public/theme.css`. Another TouchNet school changes `src/school.js`.

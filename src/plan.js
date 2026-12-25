@@ -70,3 +70,34 @@ export function makePlan(settings, cents, today) {
   plan.aheadCents = cents - paceCents;
   return plan;
 }
+
+// This week (Sunday to Saturday): what was spent, out of what the week started with to spend. The allowance stays the
+// same all week. readings: [{ date, cents }] of this semester, oldest first. null outside the semester or without readings.
+// since: the first day the spending is counted from, later than startDay when there were no earlier readings.
+export function makeWeek(settings, readings, today) {
+  if (!settings || !readings.length) return null;
+  const [first, last, now] = [settings.firstDay, settings.lastDay, today].map(dayNumber);
+  if (now < first || now > last) return null;
+  const start = Math.max(first, now - ((now + 4) % 7)); // day 0, 1 Jan 1970, was a Thursday
+  const inWeek = readings.filter(r => dayNumber(r.date) >= start);
+  const before = readings.filter(r => dayNumber(r.date) < start && dayNumber(r.date) >= start - 7).at(-1);
+  const iso = day => new Date(day * DAY_MS).toISOString().slice(0, 10);
+  let since = iso(start);
+  let startCents;
+  let spentCents = 0;
+  if (start === first) {
+    // the first week starts with the whole balance, even if the school adds the money a few days late
+    if (!inWeek.length) return null;
+    ({ startCents } = settings);
+    spentCents = Math.max(0, startCents - inWeek.at(-1).cents);
+  } else {
+    const all = before ? [before, ...inWeek] : inWeek;
+    if (!all.length) return null;
+    startCents = all[0].cents;
+    // only the drops, so money added mid-week doesn't hide spending
+    for (let i = 1; i < all.length; i += 1) spentCents += Math.max(0, all[i - 1].cents - all[i].cents);
+    if (!before || dayNumber(before.date) < start - 1) since = all[0].date;
+  }
+  const allowanceCents = Math.max(0, Math.floor(startCents / Math.max(1, (last - start) / 7)));
+  return { startDay: iso(start), since, allowanceCents, spentCents };
+}

@@ -2,6 +2,10 @@
 import { SCHOOL } from './school.js';
 
 const SCRIPT_TIMEOUT_MS = 80_000;
+// TouchNet often lets Cloudflare's connection hang, and a fresh browser usually gets through. The free plan
+// allows one browser every 10 seconds, and 10 minutes a day.
+const TRIES = 4;
+const BETWEEN_TRIES_MS = 11_000;
 
 export class BalanceError extends Error {
   constructor(code, message) {
@@ -29,7 +33,7 @@ async function signInAndRead({ page, browser }, input) {
     const amount = page.locator('tr')
       .filter({ has: page.locator(`td div[title="${school.account}"]`) })
       .locator('td.text-right').first();
-    await page.goto(school.fundsUrl, { waitUntil: 'domcontentloaded', timeout: 25_000 });
+    await page.goto(school.fundsUrl, { waitUntil: 'domcontentloaded', timeout: 9_000 }); // it answers in 2 seconds or not at all
     const deadline = Date.now() + 50_000;
     while (Date.now() < deadline) {
       if (await amount.isVisible()) return { ok: true, text: await amount.innerText() };
@@ -79,7 +83,10 @@ async function runOnce(env) {
   } catch {
     return { ok: false, code: 'browser' };
   }
-  if (response.status === 429) return { ok: false, code: 'busy' };
+  // Closing the browser from inside the script leaves it running for another minute, which the daily limit counts.
+  const session = response.headers.get('cf-browser-session-id');
+  if (session) await env.BROWSER.closeSession?.(session).catch(() => {});
+  if (response.status === 429) return { ok: false, code: 'busy', waitMs: Number(response.headers.get('Retry-After')) * 1000 || 0 };
   let body = null;
   try { body = await response.json(); } catch { /* handled below */ }
   // Cloudflare's own error text could quote the script, which holds the login: keep only the number
@@ -88,21 +95,31 @@ async function runOnce(env) {
 }
 
 const MESSAGES = {
-  rejected: 'The school sign-in said the username or password is wrong. Update them in Cloudflare, then tap Refresh.',
-  busy: "Cloudflare's free browser is busy or used up for today. Try again in a minute, or tomorrow.",
+  rejected: 'The school sign-in said the username or password is wrong. Run Dining Dollars Setup again to change them, or change them in Cloudflare, then tap Refresh.',
+  busy: "Cloudflare's free browser is busy. Try again in a minute.",
   stuck: "Signed in, but the balance didn't show up. TouchNet may be down, or the school may want an extra sign-in step.",
   failed: "Couldn't reach TouchNet. Try again in a few minutes.",
   browser: "Cloudflare's browser didn't answer. Try again in a few minutes.",
 };
 
 // Returns the balance in cents, or throws a BalanceError whose message is safe to show.
-export async function readBalance(env) {
+export async function readBalance(env, wait = ms => new Promise(done => setTimeout(done, ms))) {
   if (!env.SCHOOL_USERNAME?.trim() || !env.SCHOOL_PASSWORD) {
     throw new BalanceError('no-login', 'Add your school username and password in Cloudflare first.');
   }
-  let result = await runOnce(env);
-  // TouchNet sometimes drops a connection. Try once more, but never after the login was sent.
-  if (!result.ok && result.code === 'failed' && !result.sentLogin) result = await runOnce(env);
+  let result;
+  for (let tries = 1; ; tries += 1) {
+    const started = Date.now();
+    result = await runOnce(env);
+    // never again after the login was sent: repeated sign-ins can lock the school account
+    const again = !result.ok && ((result.code === 'failed' && !result.sentLogin) || (result.code === 'busy' && result.waitMs <= 30_000));
+    if (!again || tries === TRIES) break;
+    await wait(Math.max(result.waitMs ?? 0, BETWEEN_TRIES_MS - (Date.now() - started)));
+  }
+  if (result.code === 'busy' && result.waitMs > 30_000) {
+    const until = new Date(Date.now() + result.waitMs).toLocaleString('en-US', { timeZone: SCHOOL.timeZone, weekday: 'long', hour: 'numeric', minute: '2-digit' });
+    throw new BalanceError('limit', `Cloudflare's free browser time is used up for today. It works again ${until}.`);
+  }
   if (!result.ok) {
     const { code, step, kind, at, status } = result;
     console.error(JSON.stringify({ event: 'balance_failed', code, step, kind, at, status }));

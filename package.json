@@ -5,9 +5,11 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "installer": "node installer/build.mjs",
+    "test:installer": "node installer/test/run.mjs && node installer/test/browser.mjs",
     "dev": "wrangler dev --config dev/wrangler.jsonc",
     "deploy": "wrangler deploy",
-    "test": "node --test"
+    "test": "node --test test/*.test.js"
   },
   "devDependencies": {
     "wrangler": "^4.177.0"

@@ -1,7 +1,7 @@
 const $ = id => document.getElementById(id);
 const money = cents => (cents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
 const day = (date, options = { month: 'short', day: 'numeric' }) =>
-  new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { ...options, timeZone: 'UTC' });
+  new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { ...options, timeZone: 'UTC' }).replace(/ (?=\d+$)/, '\u00a0'); // keeps "Nov 7" on one line
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 let state = null;
 let working = false;
@@ -53,6 +53,25 @@ function setTile(id, value, sub) {
   $(`${id}-sub`).textContent = sub;
 }
 
+// Spent this week, out of what the week started with to spend.
+function renderWeek() {
+  const { week, settings } = state;
+  $('this-week').hidden = !week;
+  if (!week) return;
+  const left = week.allowanceCents - week.spentCents;
+  const sunday = new Date(`${week.startDay}T12:00:00Z`);
+  sunday.setUTCDate(sunday.getUTCDate() + 7 - sunday.getUTCDay());
+  const ends = sunday.toISOString().slice(0, 10) > settings.lastDay ? `until ${day(settings.lastDay)}` : 'new week on Sunday';
+  $('spent').textContent = money(week.spentCents);
+  $('allowance').textContent = money(week.allowanceCents);
+  $('week-bar').value = left < 0 ? 100 : week.allowanceCents ? (week.spentCents / week.allowanceCents) * 100 : 0;
+  $('this-week').classList.toggle('is-over', left < 0);
+  const amount = document.createElement('b');
+  amount.textContent = left < 0 ? `${money(-left)} over` : `${money(left)} left`;
+  const since = week.since === week.startDay ? '' : `, counted since ${day(week.since, { weekday: 'long', month: 'short', day: 'numeric' })}`;
+  $('this-week-sub').replaceChildren(amount, `, ${ends}${since}`);
+}
+
 function render() {
   const { settings, current, plan } = state;
   $('page').removeAttribute('aria-busy');
@@ -66,6 +85,7 @@ function render() {
   $('tiles').hidden = !live;
   $('chart-panel').hidden = !settings;
   if (live) {
+    renderWeek();
     const last = day(settings.lastDay);
     const weeks = Math.floor(plan.daysLeft / 7);
     if (plan.weekCents === undefined) setTile('week', '–', 'after the first update');

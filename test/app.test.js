@@ -103,3 +103,11 @@ test('an unchanged page is a 304, an unknown one a 404', async () => {
   assert.equal((await call(env, '/', { headers: { 'If-None-Match': `W/${etag}` } })).status, 304);
   assert.equal((await call(env, '/constructor')).status, 404);
 });
+
+test('the page shows the address it was opened at', async () => {
+  const app = createApp({ files: { '/': { body: '<title><!--ADDRESS--></title><b><!--ADDRESS--></b>', type: 'text/html' } }, lockedPage: '' });
+  for (const host of ['food.samsmith.com', 'dining-dollars.sam.workers.dev']) {
+    const reply = await app.fetch(new Request(`https://${host}/`), fakeEnv(), { access: {} });
+    assert.equal(await reply.text(), `<title>${host}</title><b>${host}</b>`);
+  }
+});

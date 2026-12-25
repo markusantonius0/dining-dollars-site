@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Dining Dollars</title>
+  <title>Dining Dollars &middot; <!--ADDRESS--></title>
   <meta name="description" content="Dining dollars balance and what's left to spend each week.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Dining Dollars">
@@ -33,6 +33,12 @@
     <p class="notice" id="notice" role="status" hidden></p>
 
     <section class="tiles" id="tiles" aria-label="Spending plan">
+      <div class="tile tile--week" id="this-week" hidden>
+        <h2>Spent this week</h2>
+        <p class="num"><span id="spent"></span> <span class="of">of <span id="allowance"></span></span></p>
+        <progress class="bar" id="week-bar" max="100" value="0" aria-labelledby="this-week-sub"></progress>
+        <p class="sub" id="this-week-sub"></p>
+      </div>
       <div class="tile tile--main"><h2>You can spend</h2><p class="num" id="week">&nbsp;</p><p class="sub" id="week-sub">&nbsp;</p></div>
       <div class="tile"><h2>Ideal pace</h2><p class="num" id="ideal">&nbsp;</p><p class="sub" id="ideal-sub">&nbsp;</p></div>
       <div class="tile"><h2>Time left</h2><p class="num" id="left">&nbsp;</p><p class="sub" id="left-sub">&nbsp;</p></div>

@@ -1,6 +1,6 @@
 // Routes and the scheduled update. index.js gives it the page's files; tests call it directly.
 import { BalanceError, readBalance } from './balance.js';
-import { daysBetween, isUpdateHour, localDate, makePlan, parseSettings } from './plan.js';
+import { daysBetween, isUpdateHour, localDate, makePlan, makeWeek, parseSettings } from './plan.js';
 import { createStore } from './store.js';
 
 const SECURITY_HEADERS = {
@@ -60,6 +60,7 @@ async function state(env, now) {
   return {
     today, settings, current, daily, problem,
     plan: makePlan(settings, current?.cents ?? null, today),
+    week: makeWeek(settings, readings, today),
     totalDays: settings ? daysBetween(settings.firstDay, settings.lastDay) : null,
     updating: store.isLocked(lock, now),
     hasLogin: Boolean(env.SCHOOL_USERNAME?.trim() && env.SCHOOL_PASSWORD),
@@ -67,7 +68,9 @@ async function state(env, now) {
 }
 
 async function sendFile(request, { body, type }) {
-  const data = typeof body === 'string' ? new TextEncoder().encode(body) : body;
+  // the page shows the address it was opened at, whatever that is
+  const text = typeof body === 'string' && body.replaceAll('<!--ADDRESS-->', () => new URL(request.url).hostname);
+  const data = text ? new TextEncoder().encode(text) : body;
   const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', data));
   const etag = `"${[...hash.slice(0, 10)].map(b => b.toString(16).padStart(2, '0')).join('')}"`;
   const headers = { 'Content-Type': type, 'Cache-Control': 'private, no-cache', ETag: etag, ...SECURITY_HEADERS };

@@ -5,11 +5,13 @@ const DAY_MS = 86_400_000;
 const MAX_START_CENTS = 1_000_000;
 const MAX_DAYS = 400;
 
+// Made once: building it for every reading would use up the free plan's 10 ms per request.
+const localFormat = new Intl.DateTimeFormat('en-US', {
+  timeZone: SCHOOL.timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23',
+});
+
 function localParts(ms) {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: SCHOOL.timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23',
-  }).formatToParts(ms);
-  return Object.fromEntries(parts.map(p => [p.type, p.value]));
+  return Object.fromEntries(localFormat.formatToParts(ms).map(p => [p.type, p.value]));
 }
 
 export function localDate(ms) {

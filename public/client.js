@@ -53,27 +53,32 @@ function setTile(id, value, sub) {
   $(`${id}-sub`).textContent = sub;
 }
 
-// Spent this week, out of what the week started with to spend.
+// Spent this week, out of the current weekly amount (what the week started with) or the ideal one (an even split of the semester).
 function renderWeek() {
-  const { week, settings } = state;
+  const { week, settings, plan } = state;
   $('this-week').hidden = !week;
   if (!week) return;
   const left = week.allowanceCents - week.spentCents;
   const sunday = new Date(`${week.startDay}T12:00:00Z`);
   sunday.setUTCDate(sunday.getUTCDate() + 7 - sunday.getUTCDay());
-  const ends = sunday.toISOString().slice(0, 10) > settings.lastDay ? `until ${day(settings.lastDay)}` : 'new week on Sunday';
+  const ends = sunday.toISOString().slice(0, 10) > settings.lastDay ? `Ends ${day(settings.lastDay)}` : 'New week on Sunday';
   $('spent').textContent = money(week.spentCents);
   $('allowance').textContent = money(week.allowanceCents);
+  $('ideal-week').textContent = money(plan.idealWeekCents);
   $('week-bar').value = left < 0 ? 100 : week.allowanceCents ? (week.spentCents / week.allowanceCents) * 100 : 0;
   $('this-week').classList.toggle('is-over', left < 0);
-  const amount = document.createElement('b');
-  amount.textContent = left < 0 ? `${money(-left)} over` : `${money(left)} left`;
+  const compare = (cents, name) => {
+    const text = document.createElement('b');
+    text.textContent = `${money(Math.abs(cents))} ${cents < 0 ? 'over' : 'left'}`;
+    text.classList.toggle('over', cents < 0);
+    return [text, ` (${name})`];
+  };
   if (week.upcoming) {
     $('this-week-sub').replaceChildren(`Starts ${day(week.startDay, { weekday: 'long', month: 'short', day: 'numeric' })}`);
     return;
   }
   const since = week.since === week.startDay ? '' : `, counted since ${day(week.since, { weekday: 'long', month: 'short', day: 'numeric' })}`;
-  $('this-week-sub').replaceChildren(amount, `, ${ends}${since}`);
+  $('this-week-sub').replaceChildren(...compare(left, 'current'), ', ', ...compare(plan.idealWeekCents - week.spentCents, 'ideal'), `. ${ends}${since}.`);
 }
 
 function render() {
@@ -93,7 +98,9 @@ function render() {
     const last = day(settings.lastDay);
     const weeks = Math.floor(plan.daysLeft / 7);
     if (plan.weekCents === undefined) setTile('week', '–', 'after the first update');
-    else setTile('week', money(plan.weekCents), plan.daysLeft < 7 ? `in total until ${last}` : `a week until ${last}`);
+    else if (plan.daysLeft < 7) setTile('week', money(plan.weekCents), `in total until ${last}`);
+    // the same number as in the tracker, so it holds still during the week
+    else setTile('week', money(state.week && !state.week.upcoming ? state.week.allowanceCents : plan.weekCents), `a week until ${last}`);
     setTile('ideal', money(plan.idealWeekCents), `a week from ${day(settings.firstDay)}`);
     if (plan.daysLeft === 0) setTile('left', 'Last day', 'of the semester');
     else setTile('left', weeks ? count(weeks, 'week') : count(plan.daysLeft, 'day'),

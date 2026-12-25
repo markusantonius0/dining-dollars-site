@@ -118,7 +118,7 @@ body {
 .bar::-webkit-progress-bar { background: var(--line); }
 .bar::-webkit-progress-value { background: var(--brand); border-radius: 99px; }
 .bar::-moz-progress-bar { background: var(--brand); border-radius: 99px; }
-.tile--week.is-over #spent, .tile--week.is-over .sub b { color: var(--danger); }
+.tile--week.is-over #spent, .tile--week .over { color: var(--danger); }
 .tile--week.is-over .bar::-webkit-progress-value { background: var(--danger); }
 .tile--week.is-over .bar::-moz-progress-bar { background: var(--danger); }
 .sub { margin: 0.2rem 0 0; font-size: 0.9375rem; color: var(--ink-soft); }

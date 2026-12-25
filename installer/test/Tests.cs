@@ -130,8 +130,12 @@ namespace DiningDollars
                 foreach (var f in fonts) f.c.Font = f.font;
             }
             Window.Show();
+            // on a screen smaller than the window, Windows would shrink it: ask for the full size directly
+            Size full = new Size((int)(620 * Tests.Zoom) + Window.Width - Window.ClientSize.Width, (int)(510 * Tests.Zoom) + Window.Height - Window.ClientSize.Height);
+            if (Window.Size != full) SetWindowPos(Window.Handle, IntPtr.Zero, -3000, -3000, full.Width, full.Height, 0x14); // keep order, don't activate
             Pump(() => true);
         }
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr window, IntPtr after, int x, int y, int width, int height, uint flags);
 
         static IEnumerable<Control> Everything(Control c) { return new[] { c }.Concat(c.Controls.Cast<Control>().SelectMany(Everything)); }
 
@@ -219,7 +223,7 @@ namespace DiningDollars
         {
             var body = All().OfType<FlowLayoutPanel>().First();
             foreach (Control c in body.Controls)
-                if (c.Visible && (c.Bottom > body.ClientSize.Height || c.Right > body.ClientSize.Width)) throw new Exception(where + ": doesn't fit: " + c.Text);
+                if (c.Visible && (c.Bottom > body.ClientSize.Height || c.Right > body.ClientSize.Width)) throw new Exception(where + ": doesn't fit: " + c.GetType().Name + " " + c.Text + " " + c.Bounds + " in " + body.ClientSize);
             var order = body.Controls.Cast<Control>().Where(c => c.Visible).ToList();
             for (int i = 1; i < order.Count; i++) if (order[i].Top < order[i - 1].Bottom) throw new Exception(where + ": out of order: " + order[i].Text);
             var page = ((System.Collections.IEnumerable)typeof(Wizard).GetField("pages", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(Window)).Cast<Page>().First(p => p.Body == body);

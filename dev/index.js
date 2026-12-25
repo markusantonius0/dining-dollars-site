@@ -16,13 +16,13 @@ async function sample(db, scenario) {
     db.prepare('CREATE TABLE readings (at INTEGER PRIMARY KEY, cents INTEGER NOT NULL)'),
   ]);
   if (scenario === 'new') return;
-  const first = now - 48 * DAY;
+  const first = scenario === 'before' ? now + 16 * DAY : now - 48 * DAY;
   const last = scenario === 'over' ? now - 2 * DAY : now + 64 * DAY;
   let balance = START;
   const rows = [];
   for (let d = 0; d < 48; d += 1) {
     if (d % 3 === 1) balance -= 200 + ((d * 137) % 370);
-    rows.push(db.prepare('INSERT INTO readings VALUES (?1, ?2)').bind(first + d * DAY, balance));
+    rows.push(db.prepare('INSERT INTO readings VALUES (?1, ?2)').bind(now - (48 - d) * DAY, balance));
   }
   cents = balance;
   await db.batch([...rows,
@@ -32,7 +32,7 @@ async function sample(db, scenario) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (url.pathname === '/dev') { // /dev?new, /dev?over, /dev?sample
+    if (url.pathname === '/dev') { // /dev?new, /dev?over, /dev?before, /dev?sample
       ready = sample(env.DB, url.search.slice(1));
       await ready;
       return Response.redirect(url.origin, 302);

@@ -71,7 +71,8 @@ test('says since when it counts if it did not see the start of the week', () => 
 test('first week, last week, and outside the semester', () => {
   assert.deepEqual(makeWeek(term, [at('2027-01-05', 15500)], '2027-01-06'), { startDay: '2027-01-04', since: '2027-01-04', allowanceCents: 1000, spentCents: 500 });
   assert.equal(makeWeek(term, [at('2027-04-24', 900), at('2027-04-26', 500)], '2027-04-26').allowanceCents, 900);
-  for (const today of ['2027-01-03', '2027-04-27']) assert.equal(makeWeek(term, [at('2027-01-05', 15500)], today), null);
+  assert.equal(makeWeek(term, [at('2027-01-05', 15500)], '2027-04-27'), null);
+  assert.deepEqual(makeWeek(term, [], '2026-12-25'), { startDay: '2027-01-04', since: '2027-01-04', allowanceCents: 1000, spentCents: 0, upcoming: true });
   assert.equal(makeWeek(null, [at('2027-01-05', 1)], '2027-01-06'), null);
   assert.equal(makeWeek(term, [], '2027-01-06'), null);
 });

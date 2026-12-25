@@ -68,6 +68,10 @@ function renderWeek() {
   $('this-week').classList.toggle('is-over', left < 0);
   const amount = document.createElement('b');
   amount.textContent = left < 0 ? `${money(-left)} over` : `${money(left)} left`;
+  if (week.upcoming) {
+    $('this-week-sub').replaceChildren(`Starts ${day(week.startDay, { weekday: 'long', month: 'short', day: 'numeric' })}`);
+    return;
+  }
   const since = week.since === week.startDay ? '' : `, counted since ${day(week.since, { weekday: 'long', month: 'short', day: 'numeric' })}`;
   $('this-week-sub').replaceChildren(amount, `, ${ends}${since}`);
 }

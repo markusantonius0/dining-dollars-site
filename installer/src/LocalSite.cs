@@ -102,9 +102,11 @@ namespace DiningDollars
         // This week's spending: the same rules as makeWeek in src/plan.js. readings: day number, cents.
         static object Week(object settings, List<long[]> readings, string today)
         {
-            if (settings == null || readings.Count == 0) return null;
+            if (settings == null) return null;
             long first = DayNumber(Json.Text(settings, "firstDay")), last = DayNumber(Json.Text(settings, "lastDay")), now = DayNumber(today);
-            if (now < first || now > last) return null;
+            if (now < first) return Json.Map("startDay", Json.Text(settings, "firstDay"), "since", Json.Text(settings, "firstDay"),
+                "allowanceCents", Round(Convert.ToInt64(Json.Get(settings, "startCents")) / Math.Max(1, (last - first) / 7.0)), "spentCents", 0, "upcoming", true);
+            if (now > last || readings.Count == 0) return null;
             long start = Math.Max(first, now - (now + 4) % 7), since = start, begin, spent = 0;
             var inWeek = readings.Where(r => r[0] >= start).ToList();
             var before = readings.LastOrDefault(r => r[0] < start && r[0] >= start - 7);
@@ -123,7 +125,7 @@ namespace DiningDollars
                 if (before == null || before[0] < start - 1) since = inWeek[0][0];
             }
             Func<long, string> iso = day => Start.AddDays(day).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-            return Json.Map("startDay", iso(start), "since", iso(since), "allowanceCents", Math.Max(0, (long)Math.Floor(begin / Math.Max(1, (last - start) / 7.0))), "spentCents", spent);
+            return Json.Map("startDay", iso(start), "since", iso(since), "allowanceCents", Math.Max(0, Round(begin / Math.Max(1, (last - start) / 7.0))), "spentCents", spent);
         }
 
         // The answer of /api/state

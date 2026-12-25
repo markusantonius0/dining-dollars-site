@@ -119,6 +119,12 @@ namespace DiningDollars
         public bool Quiet; // the tests' windows must not take the keyboard from whoever is using the PC
         protected override bool ShowWithoutActivation { get { return Quiet; } }
         protected override CreateParams CreateParams { get { var p = base.CreateParams; if (Quiet) p.ExStyle |= 0x08000000; return p; } } // WS_EX_NOACTIVATE
+        protected override void WndProc(ref Message m)
+        {
+            base.WndProc(ref m);
+            // Windows shrinks a window that is bigger than the screen; the tests need the full size on any screen
+            if (Quiet && m.Msg == 0x24) { System.Runtime.InteropServices.Marshal.WriteInt32(m.LParam, 32, 4000); System.Runtime.InteropServices.Marshal.WriteInt32(m.LParam, 36, 4000); }
+        }
         void ComeForward() { if (!Quiet) Activate(); }
 
         Page Current { get { return pages[at]; } }

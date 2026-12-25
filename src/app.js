@@ -60,7 +60,7 @@ async function state(env, now) {
   return {
     today, settings, current, daily, problem,
     plan: makePlan(settings, current?.cents ?? null, today),
-    week: makeWeek(settings, readings, today),
+    week: makeWeek(settings, readings, today, current?.cents ?? null),
     totalDays: settings ? daysBetween(settings.firstDay, settings.lastDay) : null,
     updating: store.isLocked(lock, now),
     hasLogin: Boolean(env.SCHOOL_USERNAME?.trim() && env.SCHOOL_PASSWORD),

@@ -71,38 +71,25 @@ export function makePlan(settings, cents, today) {
   return plan;
 }
 
-// This week (Sunday to Saturday): what was spent, out of what the week started with to spend. The allowance stays the
-// same all week. readings: [{ date, cents }] of this semester, oldest first. null after the semester or without readings.
-// Before the semester it is the first week, with nothing spent yet.
+// This week (Sunday to Saturday): what was spent, and the weekly amount the real balance allows (allowanceCents). That is
+// the balance plus what was already spent this week, over the weeks left on Sunday: spending doesn't move it, new money does.
+// readings: [{ date, cents }] of this semester, oldest first. current: the latest balance, or null.
 // since: the first day the spending is counted from, later than startDay when there were no earlier readings.
-export function makeWeek(settings, readings, today) {
-  if (!settings) return null;
+// Before the semester it is the first week, with nothing spent yet. null after it, or without a balance.
+export function makeWeek(settings, readings, today, current) {
+  if (!settings || current === null) return null;
   const [first, last, now] = [settings.firstDay, settings.lastDay, today].map(dayNumber);
-  if (now < first) {
-    const allowanceCents = Math.round(settings.startCents / Math.max(1, (last - first) / 7));
-    return { startDay: settings.firstDay, since: settings.firstDay, allowanceCents, spentCents: 0, upcoming: true };
-  }
-  if (now > last || !readings.length) return null;
+  const weekly = (cents, start) => Math.max(0, Math.round(cents / Math.max(1, (last - start) / 7)));
+  if (now < first) return { startDay: settings.firstDay, since: settings.firstDay, allowanceCents: weekly(current, first), spentCents: 0, upcoming: true };
   const start = Math.max(first, now - ((now + 4) % 7)); // day 0, 1 Jan 1970, was a Thursday
   const inWeek = readings.filter(r => dayNumber(r.date) >= start);
   const before = readings.filter(r => dayNumber(r.date) < start && dayNumber(r.date) >= start - 7).at(-1);
-  const iso = day => new Date(day * DAY_MS).toISOString().slice(0, 10);
-  let since = iso(start);
-  let startCents;
+  const all = before ? [before, ...inWeek] : inWeek;
+  if (now > last || !all.length) return null;
+  // only the drops, so money added mid-week doesn't hide spending
   let spentCents = 0;
-  if (start === first) {
-    // the first week starts with the whole balance, even if the school adds the money a few days late
-    if (!inWeek.length) return null;
-    ({ startCents } = settings);
-    spentCents = Math.max(0, startCents - inWeek.at(-1).cents);
-  } else {
-    const all = before ? [before, ...inWeek] : inWeek;
-    if (!all.length) return null;
-    startCents = all[0].cents;
-    // only the drops, so money added mid-week doesn't hide spending
-    for (let i = 1; i < all.length; i += 1) spentCents += Math.max(0, all[i - 1].cents - all[i].cents);
-    if (!before || dayNumber(before.date) < start - 1) since = all[0].date;
-  }
-  const allowanceCents = Math.max(0, Math.round(startCents / Math.max(1, (last - start) / 7)));
-  return { startDay: iso(start), since, allowanceCents, spentCents };
+  for (let i = 1; i < all.length; i += 1) spentCents += Math.max(0, all[i - 1].cents - all[i].cents);
+  const startDay = new Date(start * DAY_MS).toISOString().slice(0, 10);
+  const since = before && dayNumber(before.date) === start - 1 ? startDay : all[0].date;
+  return { startDay, since, allowanceCents: weekly(current + spentCents, start), spentCents };
 }

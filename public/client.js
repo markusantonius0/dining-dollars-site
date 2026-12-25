@@ -53,7 +53,7 @@ function setTile(id, value, sub) {
   $(`${id}-sub`).textContent = sub;
 }
 
-// Spent this week, out of the current weekly amount (what the week started with) or the ideal one (an even split of the semester).
+// Spent this week, out of the current weekly amount (what the real balance allows) or the ideal one (an even split of the semester).
 function renderWeek() {
   const { week, settings, plan } = state;
   $('this-week').hidden = !week;
@@ -100,7 +100,7 @@ function render() {
     if (plan.weekCents === undefined) setTile('week', '–', 'after the first update');
     else if (plan.daysLeft < 7) setTile('week', money(plan.weekCents), `in total until ${last}`);
     // the same number as in the tracker, so it holds still during the week
-    else setTile('week', money(state.week && !state.week.upcoming ? state.week.allowanceCents : plan.weekCents), `a week until ${last}`);
+    else setTile('week', money(state.week ? state.week.allowanceCents : plan.weekCents), `a week until ${last}`);
     setTile('ideal', money(plan.idealWeekCents), `a week from ${day(settings.firstDay)}`);
     if (plan.daysLeft === 0) setTile('left', 'Last day', 'of the semester');
     else setTile('left', weeks ? count(weeks, 'week') : count(plan.daysLeft, 'day'),

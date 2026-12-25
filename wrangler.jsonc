@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dining-dollars",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-23",
+  // The page's files are built into the app. (Cloudflare's separate "assets" feature would hide
+  // whether Access signed the visitor in, and the app relies on that to stay locked.)
+  "rules": [
+    { "type": "Text", "globs": ["**/public/*.html", "**/public/*.css", "**/public/*.js", "**/public/*.svg"], "fallthrough": false },
+    { "type": "Data", "globs": ["**/public/*.png"], "fallthrough": false }
+  ],
+  "browser": { "binding": "BROWSER" },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "dining-dollars", "database_id": "00000000-0000-0000-0000-000000000000" }
+  ],
+  // 9 AM and 9 PM Central. Cron uses UTC, so this fires at both possible hours and the app skips the wrong one.
+  "triggers": { "crons": ["0 2,3,14,15 * * *"] },
+  "observability": { "enabled": true, "traces": { "enabled": true } }
+}

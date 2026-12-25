@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Dining Dollars</title>
+  <meta name="description" content="Dining dollars balance and what's left to spend each week.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Dining Dollars">
+  <meta property="og:description" content="Balance and what's left to spend each week.">
+  <meta name="twitter:card" content="summary">
+  <meta name="apple-mobile-web-app-title" content="Dining">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <!--HEAD-->
+  <link rel="stylesheet" href="/theme.css">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/menu.js" defer></script>
+  <script src="/client.js" type="module"></script>
+</head>
+<body>
+<!--HEADER-->
+  <main class="page" id="page" aria-busy="true">
+    <section class="hero" aria-labelledby="title">
+      <div class="hero-text">
+        <h1 class="title" id="title">Dining dollars left</h1>
+        <p class="balance" id="balance">&nbsp;</p>
+        <p class="when" id="when">&nbsp;</p>
+      </div>
+      <button type="button" class="cap" id="refresh" disabled><span class="cap-top">Refresh</span></button>
+    </section>
+
+    <p class="notice" id="notice" role="status" hidden></p>
+
+    <section class="tiles" id="tiles" aria-label="Spending plan">
+      <div class="tile tile--main"><h2>You can spend</h2><p class="num" id="week">&nbsp;</p><p class="sub" id="week-sub">&nbsp;</p></div>
+      <div class="tile"><h2>Ideal pace</h2><p class="num" id="ideal">&nbsp;</p><p class="sub" id="ideal-sub">&nbsp;</p></div>
+      <div class="tile"><h2>Time left</h2><p class="num" id="left">&nbsp;</p><p class="sub" id="left-sub">&nbsp;</p></div>
+    </section>
+
+    <section class="panel" id="chart-panel" aria-labelledby="chart-title">
+      <h2 class="panel-title" id="chart-title">Balance this semester</h2>
+      <p class="pace" id="pace">&nbsp;</p>
+      <div class="chart" id="chart"></div>
+      <details class="table-details" id="table-details">
+        <summary>Show as a table</summary>
+        <div class="table-wrap"><table>
+          <thead><tr><th scope="col">Day</th><th scope="col">Balance</th><th scope="col">Spent</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table></div>
+      </details>
+    </section>
+
+    <details class="panel settings" id="settings">
+      <summary class="panel-title">Semester settings</summary>
+      <form id="form" novalidate>
+        <div class="fields">
+          <div class="field"><label for="start">Starting balance ($)</label>
+            <input id="start" name="start" type="text" inputmode="decimal" autocomplete="off" aria-describedby="form-error"></div>
+          <div class="field"><label for="first">First day of school</label>
+            <input id="first" name="firstDay" type="date" aria-describedby="form-error"></div>
+          <div class="field"><label for="last">Last day of school</label>
+            <input id="last" name="lastDay" type="date" aria-describedby="form-error"></div>
+        </div>
+        <p class="form-error" id="form-error" role="alert"></p>
+        <button type="submit" class="btn" id="save">Save</button>
+      </form>
+    </details>
+  </main>
+<!--FOOTER-->
+</body>
+</html>

@@ -1,0 +1,31 @@
+/* Colours, fonts and sizes. Change these to match your own site; nothing else needs touching. */
+:root {
+  color-scheme: light;
+  --brand: #2f5d9e;            /* main button, chart line */
+  --brand-dark: #1e3f70;       /* the button's lower edge */
+  --brand-text: #2f5d9e;
+  --brand-rgb: 47, 93, 158;
+  --on-brand: #ffffff;
+  --page: #e6eaf1;
+  --page-speck: #d5dbe6;
+  --bar: #f1f4f8;
+  --surface: #f7f9fc;
+  --surface-hover: #e3e9f2;
+  --line: #cbd4e1;
+  --ink: #1d2838;
+  --ink-soft: #4d5b70;
+  --focus: #e0a100;
+  --selection: rgba(var(--brand-rgb), 0.28);
+  --hover-wash: rgba(var(--shadow-rgb), 0.07);
+  --warn: #c98a00;
+  --danger: #c0392b;
+  --font-display: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --radius-sm: 9px;
+  --radius: 14px;
+  --radius-lg: 22px;
+  --shadow-rgb: 16, 32, 58;
+  --shadow-menu: 0 14px 30px -12px rgba(var(--shadow-rgb), 0.35);
+  --edge: clamp(0.75rem, 1.5vw, 1.25rem);
+  --gutter: clamp(1.25rem, 5vw, 3rem);
+}

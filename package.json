@@ -1,0 +1,28 @@
+{
+  "name": "dining-dollars",
+  "version": "1.0.0",
+  "description": "Your dining dollars balance and weekly allowance, on your own Cloudflare site.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --config dev/wrangler.jsonc",
+    "deploy": "wrangler deploy",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  },
+  "cloudflare": {
+    "bindings": {
+      "SCHOOL_USERNAME": {
+        "description": "Your **Benedictine** username, like `you@ravens.benedictine.edu`. Used only to sign in to TouchNet and read your balance."
+      },
+      "SCHOOL_PASSWORD": {
+        "description": "Your **Benedictine** password. Cloudflare keeps it as a secret in your own account."
+      },
+      "DB": {
+        "description": "Holds your balance history and semester dates. Keep **Create new**."
+      }
+    }
+  }
+}

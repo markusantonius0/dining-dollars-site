@@ -1,0 +1,14 @@
+{
+  // Only for npm run dev.
+  "name": "dining-dollars-dev",
+  "main": "index.js",
+  "compatibility_date": "2026-12-23",
+  "rules": [
+    { "type": "Text", "globs": ["**/public/*.html", "**/public/*.css", "**/public/*.js", "**/public/*.svg"], "fallthrough": false },
+    { "type": "Data", "globs": ["**/public/*.png"], "fallthrough": false }
+  ],
+  "dev": { "port": 8788 },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "dining-dollars-dev", "database_id": "00000000-0000-0000-0000-000000000000" }
+  ]
+}
